@@ -147,3 +147,7 @@ textarea.field { display: block; line-height: 1.55; resize: vertical; }
 .test dl { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; }
 .test dt { font-size: 0.8rem; color: var(--soft); }
 .test dd { font-variant-numeric: tabular-nums; }
+
+/* Seen only when the app cannot start. It waits, so a normal start never shows it. */
+.starting { padding: 80px 24px; max-width: 34ch; opacity: 0; animation: late 0s 3s forwards; }
+@keyframes late { to { opacity: 1; } }

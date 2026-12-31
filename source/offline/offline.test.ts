@@ -1,111 +1,20 @@
-import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join, relative, resolve } from 'node:path'
+import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import vm from 'node:vm'
 import { JSDOM } from 'jsdom'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { BASE, files, ORIGIN, Phone } from './phone'
 
-/**
- * Runs the real service worker from site/ in a small stand-in for a browser, under a path as on
- * GitHub Pages. It installs while the "server" is up. Then the server is switched off, and every
- * request must still be answered.
- */
-const ORIGIN = 'https://name.github.io'
-const BASE = '/heute/'
+/** The service worker installs while the server is up. Then the network goes off, and every request must still be answered. */
 const DIST = resolve('site')
-
-const files = (dir: string): string[] =>
-  readdirSync(dir).flatMap((name) => {
-    const path = join(dir, name)
-    return statSync(path).isDirectory() ? files(path) : [relative(DIST, path)]
-  })
-
-let online = true
-const requests: string[] = []
-const abs = (r: unknown) => new URL(r instanceof Request ? r.url : String(r), `${ORIGIN}${BASE}sw.js`)
-
-async function server(input: Request | string | URL): Promise<Response> {
-  const url = abs(input)
-  requests.push(url.href)
-  if (!online) throw new TypeError('Failed to fetch')
-  if (!url.pathname.startsWith(BASE)) return new Response('not found', { status: 404 })
-  const path = join(DIST, url.pathname === BASE ? 'index.html' : url.pathname.slice(BASE.length))
-  return existsSync(path) ? new Response(readFileSync(path)) : new Response('not found', { status: 404 })
-}
-
-/** Inside a page or worker, relative addresses resolve against the site. */
-class SiteRequest extends Request {
-  constructor(input: RequestInfo | URL, init?: RequestInit) {
-    super(input instanceof Request ? input : abs(input), init)
-  }
-}
-
-class FakeCache {
-  entries = new Map<string, Response>()
-  match = async (r: Request | string) => this.entries.get(abs(r).href)?.clone()
-  put = async (r: Request | string, response: Response) => void this.entries.set(abs(r).href, response)
-  delete = async (r: Request | string) => this.entries.delete(abs(r).href)
-  keys = async () => [...this.entries.keys()].map((url) => new SiteRequest(url))
-}
-const stores = new Map<string, FakeCache>()
-const caches = {
-  open: async (name: string) => stores.get(name) ?? (stores.set(name, new FakeCache()), stores.get(name)!),
-  match: async (r: Request | string) => {
-    for (const store of stores.values()) {
-      const hit = await store.match(r)
-      if (hit) return hit
-    }
-    return undefined
-  },
-  keys: async () => [...stores.keys()],
-  has: async (name: string) => stores.has(name),
-  delete: async (name: string) => stores.delete(name),
-}
-
-type Listener = (event: unknown) => void
-const listeners = new Map<string, Listener[]>()
-class FakeEvent {
-  waits: Promise<unknown>[] = []
-  answer: Promise<Response> | undefined
-  request: Request | undefined
-  constructor(public type: string, init: { request?: Request } = {}) {
-    this.request = init.request
-  }
-  waitUntil(p: Promise<unknown>) { this.waits.push(Promise.resolve(p)) }
-  respondWith(r: Promise<Response>) { this.answer = Promise.resolve(r) }
-}
-async function dispatch(event: FakeEvent) {
-  for (const listener of listeners.get(event.type) ?? []) listener(event)
-  const response = await event.answer
-  await Promise.all(event.waits)
-  return response
-}
-function ask(path: string, navigate = false) {
-  const request = new SiteRequest(path)
-  if (navigate) Object.defineProperty(request, 'mode', { value: 'navigate' })
-  return dispatch(new FakeEvent('fetch', { request }))
-}
+const phone = new Phone(DIST)
+const { requests, server } = phone
+const ask = (path: string, navigate = false) => phone.ask(path, navigate)
 
 beforeAll(async () => {
-  const scope: Record<string, unknown> = {
-    caches, fetch: server, Request: SiteRequest, Response, Headers, URL, console, setTimeout, clearTimeout,
-    ExtendableEvent: FakeEvent, FetchEvent: FakeEvent,
-    location: new URL(`${ORIGIN}${BASE}sw.js`),
-    registration: { scope: `${ORIGIN}${BASE}` },
-    clients: { claim: async () => {} },
-    skipWaiting: async () => {},
-    addEventListener: (type: string, listener: Listener) => listeners.set(type, [...(listeners.get(type) ?? []), listener]),
-  }
-  scope.self = scope
-  const context = vm.createContext(scope)
-  const run = (file: string) => vm.runInContext(readFileSync(join(DIST, file), 'utf8'), context, { filename: file })
-  scope.importScripts = (url: string) => run(abs(url).pathname.slice(BASE.length))
-  run('sw.js')
-  await new Promise((done) => setTimeout(done, 50))
-  await dispatch(new FakeEvent('install'))
-  await dispatch(new FakeEvent('activate'))
-  online = false
+  await phone.install()
+  phone.online = false
   requests.length = 0
 })
 
@@ -167,5 +76,43 @@ describe('the built app under /heute/ with the network off', () => {
     const second = await start(stored)
     expect(second.h1()).toBe(title)
     expect(requests).toEqual([])
+  })
+})
+
+/** The page that opens, and whether the script it asks for can be loaded. */
+async function opens(p: Phone) {
+  const html = await (await p.ask(BASE, true)).text()
+  const script = /src="\.\/([^"]+\.js)"/.exec(html)![1]!
+  return { script, works: (await p.ask(BASE + script)).ok }
+}
+
+describe('an update on a phone that already has the app', () => {
+  // The last version: the same build with another name for its script, or a real one from OLD_SITE.
+  const last = () => {
+    if (process.env.OLD_SITE) return resolve(process.env.OLD_SITE)
+    const dir = mkdtempSync(join(tmpdir(), 'heute-old-'))
+    cpSync(DIST, dir, { recursive: true })
+    const script = files(DIST).find((f) => /^index-.*\.js$/.test(f))!
+    cpSync(join(DIST, script), join(dir, 'index-LASTTIME.js'))
+    rmSync(join(dir, script))
+    for (const file of ['index.html', 'sw.js']) {
+      const text = readFileSync(join(dir, file), 'utf8').replaceAll(script, 'index-LASTTIME.js')
+      writeFileSync(join(dir, file), text.replace(/(url:"index\.html",revision:)"[^"]*"/, '$1"last"'))
+    }
+    return dir
+  }
+  it('opens the new version, not an old page without its script', async () => {
+    const old = last()
+    const p = new Phone(old)
+    await p.install()
+    const before = await opens(p)
+    expect(before.works).toBe(true)
+    p.site = DIST
+    await p.install()
+    const after = await opens(p)
+    expect(after.works).toBe(true)
+    expect(after.script).not.toBe(before.script)
+    p.online = false
+    expect(await opens(p)).toEqual(after)
   })
 })

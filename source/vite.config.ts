@@ -33,6 +33,9 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
+        // Only these names change with their content. Everything else, above all index.html, has to be
+        // fetched again in an update. The plugin's own rule takes every file for one of these, because there is no assets folder.
+        dontCacheBustURLsMatching: /-[\w-]{8}\.(?:js|css|woff2)$/,
       },
     }),
   ],
