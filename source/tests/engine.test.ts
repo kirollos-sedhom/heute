@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { addDays, msToNextDay, studyDate, isDate } from '../src/dates'
 import { changeSetup, complete, currentCard, emptyState, estimateFinish, examModule, openDay, refreshDay, setHard, undo, weakest } from '../src/engine'
-import { b1Practice, b2Practice, anki, partnerApp, platform, webAddress } from '../src/links'
+import { b1Practice, b2Practice, anki, discord, discordAddress, platform, webAddress } from '../src/links'
 import { load, parseState, save } from '../src/store'
 import { GRAMMAR } from '../src/content/grammar'
 import { SPEAKING } from '../src/content/speaking'
@@ -88,7 +88,7 @@ describe('tests and modules', () => {
 describe('saving', () => {
   it('returns exactly what was saved', () => {
     const store = mem()
-    let s = openDay(base({ texts: { 'writing-1': 'Schöne Grüße „ß“' }, ankiforge: 'https://example.org/', helper: true }), SUN)
+    let s = openDay(base({ texts: { 'writing-1': 'Schöne Grüße „ß“' }, ankiforge: 'https://example.org/', discord: 'https://discord.gg/abc', helper: true }), SUN)
     s = complete(s)
     save(s, store)
     expect(load(store)).toEqual(s)
@@ -102,7 +102,7 @@ describe('saving', () => {
   })
   it('refuses foreign or broken files', () => {
     const good = base()
-    for (const bad of ['', '[]', '{}', '{"version":3}', JSON.stringify({ ...good, clips: { ready: 1, playing: 2, step: 0 } }), JSON.stringify({ ...good, ankiforge: 'javascript:alert(1)' }), JSON.stringify({ ...good, main: 65 }), JSON.stringify({ ...good, main: '3' }), JSON.stringify({ ...good, setup: { off: [], study: 5, b1: null } }), JSON.stringify({ ...good, setup: { off: [1], study: 5, b1: null } }), JSON.stringify({ ...good, mocks: [{ date: SUN, scores: { lesen: 101 } }] }), JSON.stringify({ ...good, day: { date: SUN, cards: [], done: 3, hard: false } })])
+    for (const bad of ['', '[]', '{}', '{"version":3}', JSON.stringify({ ...good, clips: { ready: 1, playing: 2, step: 0 } }), JSON.stringify({ ...good, ankiforge: 'javascript:alert(1)' }), JSON.stringify({ ...good, discord: 'https://example.org/' }), JSON.stringify({ ...good, main: 65 }), JSON.stringify({ ...good, main: '3' }), JSON.stringify({ ...good, setup: { off: [], study: 5, b1: null } }), JSON.stringify({ ...good, setup: { off: [1], study: 5, b1: null } }), JSON.stringify({ ...good, mocks: [{ date: SUN, scores: { lesen: 101 } }] }), JSON.stringify({ ...good, day: { date: SUN, cards: [], done: 3, hard: false } })])
       expect(parseState(bad), bad).toBeNull()
   })
 })
@@ -128,7 +128,11 @@ describe('links', () => {
     for (const u of urls) expect(new URL(u).hostname).toMatch(/(^|\.)goethe\.de$/)
     expect(anki('ios')).toBe('anki://')
     expect(anki('android')).toMatch(/^intent:.*package=com\.ichi2\.anki;.*end$/)
-    expect(partnerApp('tandem', 'android')).toContain('net.tandem')
+    expect(discord('', 'ios')).toBe('https://discord.com/channels/@me')
+    expect(discord('', 'android')).toBe('intent://discord.com/channels/@me#Intent;scheme=https;package=com.discord;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dcom.discord;end')
+    expect(discord('https://discord.gg/abc', 'android')).toBe('intent://discord.gg/abc#Intent;scheme=https;package=com.discord;S.browser_fallback_url=https%3A%2F%2Fdiscord.gg%2Fabc;end')
+    expect(['', 'discord.gg/abc', 'https://discord.com/channels/1/2'].map(discordAddress)).toEqual(['', 'https://discord.gg/abc', 'https://discord.com/channels/1/2'])
+    for (const bad of ['discord.gg', 'http://discord.gg/abc', 'https://discord.com.evil.example/x', 'https://evil.example/discord.gg', 'https://discord.gg@evil.example/x', 'javascript:alert(1)']) expect(discordAddress(bad), bad).toBeNull()
     expect(platform('Mozilla/5.0 (Linux; Android 12; M2007J20CG)', 5)).toBe('android')
     expect(platform('Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X)', 5)).toBe('ios')
   })
@@ -187,6 +191,14 @@ describe('grammar', () => {
     expect(complete(s).grammar).toBe(1)
   })
   it('names today’s topic in the practice', () => expect(about({ kind: 'forge', n: 5 }, base()).text).toContain('Passiv'))
+})
+
+describe('coming from version 1.1', () => {
+  it('keeps everything on a phone that still has the choice between Tandem and HelloTalk', () => {
+    const { discord: _d, ...rest } = complete(openDay(base({ main: 7, clips: { ready: 2, playing: 1, step: 3 } }), SUN))
+    const s = parseState(JSON.stringify({ ...rest, partner: 'hellotalk' }))!
+    expect(s).toEqual({ ...rest, discord: '' })
+  })
 })
 
 describe('coming from version 1.0', () => {

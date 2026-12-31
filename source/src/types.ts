@@ -70,12 +70,11 @@ export interface Clips {
   step: number
 }
 
-export type Partner = 'tandem' | 'hellotalk'
-
 export interface State {
   version: 2
   setup: Setup | null
-  partner: Partner
+  /** The server or channel for speaking. Empty = just open Discord. */
+  discord: string
   /** How many items of each list are finished. */
   main: number
   speaking: number
@@ -91,7 +90,7 @@ export interface State {
   clips: Clips
   /** Someone else prepares the clips, so the app neither asks for them nor counts them. */
   helper: boolean
-  /** Addresses of the other tools, if they can be opened by link. */
+  /** The address of AnkiForge, if it can be opened by link. */
   ankiforge: string
   /** Drafts of writing tasks, by card. */
   texts: Record<string, string>

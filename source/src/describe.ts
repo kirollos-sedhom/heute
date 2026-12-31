@@ -1,7 +1,7 @@
 import { GRAMMAR } from './content/grammar'
 import { SPEAKING } from './content/speaking'
 import { EXAM_MINUTES, MIN_WORDS, WRITING } from './content/writing'
-import { anki, b1Practice, b2Practice, DW, partnerApp, platform, VHS } from './links'
+import { anki, b1Practice, b2Practice, discord, DW, platform, VHS } from './links'
 import { MODULE_NAME } from './types'
 import type { Module, State, Task } from './types'
 
@@ -76,7 +76,7 @@ function listening({ step, set, before }: Extract<Task, { kind: 'listen' }>): { 
   }
 }
 
-export function describe(task: Task, s: Pick<State, 'partner' | 'ankiforge'>): Description {
+export function describe(task: Task, s: Pick<State, 'discord' | 'ankiforge'>): Description {
   switch (task.kind) {
     case 'anki': {
       const url = anki(platform())
@@ -132,15 +132,14 @@ export function describe(task: Task, s: Pick<State, 'partner' | 'ankiforge'>): D
     }
     case 'speaking': {
       const item = SPEAKING[task.n - 1]!
-      const app = s.partner === 'tandem' ? 'Tandem' : 'HelloTalk'
       return {
         title: item.topic,
         text:
           item.format === 'discussion'
-            ? 'Discuss the topic with your partner. Answer all four questions and use at least three of the phrases.'
-            : 'Prepare for 15 minutes, then give your partner a talk of about 4 minutes. Answer their questions, then do it again.',
+            ? 'Join a German voice channel on Discord and discuss the topic with someone. Answer all four questions and use at least three of the phrases.'
+            : 'Prepare for 15 minutes. Then join a German voice channel on Discord, give someone a talk of about 4 minutes, answer their questions and do it again.',
         minutes: 50,
-        open: { label: `Open ${app}`, url: partnerApp(s.partner, platform()) },
+        open: { label: 'Open Discord', url: discord(s.discord, platform()) },
       }
     }
     case 'writing': {
@@ -159,14 +158,13 @@ export function describe(task: Task, s: Pick<State, 'partner' | 'ankiforge'>): D
       const topic = GRAMMAR[task.n - 1]!.title
       return {
         title: 'AnkiForge',
-        text: `Write German sentences on your PC and use today’s topic in as many as you can: ${topic}.`,
+        text: `Write German sentences in Practice, on your phone or your PC. Use today’s topic in as many as you can: ${topic}.`,
         minutes: 25,
         steps: [
-          'Open Anki on the PC. Then double-click start.bat in the AnkiForge folder. AnkiForge opens in your browser.',
-          'In Anki, choose File > Create Backup.',
-          'In AnkiForge, open Practice and press Start today’s words. Write a German sentence for each situation and press Check. For another round, press 3 more words.',
-          'If a sentence had a mistake, press Make a card. Stop at 10 cards.',
-          'In Anki, press Sync.',
+          'On the phone, open the AnkiForge app. On the PC, open Anki, choose File > Create Backup, then double-click start.bat in the AnkiForge folder and open Practice.',
+          'Press Start today’s words. Write a German sentence for each situation and press Check. For another round, press 3 more words.',
+          'Every mistake becomes a card by itself. If it doesn’t, press Make a card. Stop at 10 mistakes.',
+          'The cards are made on the PC, with Anki and AnkiForge open. After that, press Sync in Anki on your phone.',
         ],
         ...(s.ankiforge ? { open: { label: 'Open AnkiForge', url: s.ankiforge } } : {}),
       }

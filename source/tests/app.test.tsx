@@ -156,6 +156,19 @@ describe('speaking, writing, grammar', () => {
     expect(within(lists[0]!).getAllByRole('listitem')).toHaveLength(4)
     expect(within(lists[1]!).getAllByRole('listitem')).toHaveLength(6)
     shot('10-speaking')
+    expect(screen.getByRole('link', { name: 'Open Discord' }).getAttribute('href')).toBe('https://discord.com/channels/@me')
+  })
+  it('opens the Discord channel from Settings', () => {
+    put({}); location.hash = '#settings'; render(<App />)
+    const field = screen.getByLabelText(/Channel link/)
+    fireEvent.change(field, { target: { value: 'https://example.org/x' } })
+    expect(screen.getByText('This is not a Discord link yet.')).toBeTruthy()
+    expect(saved().discord).toBe('')
+    fireEvent.change(field, { target: { value: 'https://discord.com/channels/12/34' } })
+    expect(saved().discord).toBe('https://discord.com/channels/12/34')
+    cleanup(); location.hash = ''
+    goTo('speaking', '2027-01-04', { turn: 1, discord: saved().discord }); render(<App />)
+    expect(screen.getByRole('link', { name: 'Open Discord' }).getAttribute('href')).toBe('https://discord.com/channels/12/34')
   })
   it('counts words, copies the text with the request and survives a restart', async () => {
     const writeText = vi.fn(async (_: string) => {})
@@ -182,14 +195,14 @@ describe('speaking, writing, grammar', () => {
       expect(document.body.textContent).toContain(unit.title)
     })
   })
-  it('gives the AnkiForge steps in order, and a way out without the PC', () => {
+  it('gives the AnkiForge steps in order, and a way out without it', () => {
     goTo('forge', '2027-01-08'); render(<App />)
     const steps = within(screen.getByRole('list')).getAllByRole('listitem').map((x) => x.textContent!)
     const at = (t: string) => steps.findIndex((x) => x.includes(t))
-    expect([at('start.bat'), at('Create Backup'), at('Practice'), at('10 cards'), at('Sync')]).toEqual([0, 1, 2, 3, 4])
+    expect([at('start.bat'), at('Create Backup'), at('Start today’s words'), at('10 mistakes'), at('Sync')]).toEqual([0, 0, 1, 2, 3])
     expect(screen.queryByRole('link', { name: /AnkiForge/ })).toBeNull()
     shot('13-ankiforge')
-    click('No PC today?')
+    click('No AnkiForge today?')
     fireEvent.change(screen.getByLabelText('Your text'), { target: { value: 'Weil es regnet, bleibe ich hier. Ich lese.' } })
     expect(screen.getByText('2 of 6 sentences')).toBeTruthy()
     shot('14-no-pc')
@@ -329,7 +342,12 @@ describe('settings', () => {
   })
   it('starts over only after a yes', () => {
     put({ main: 9 }); open()
+    const scroll = vi.fn()
+    Element.prototype.scrollIntoView = scroll
     click('Start over'); expect(saved().main).toBe(9)
+    expect(scroll).toHaveBeenCalled()
+    expect(scroll.mock.contexts[0]).toBe(screen.getByRole('alertdialog').parentElement)
+    shot('24-start-over')
     click('Delete'); expect(saved().main).toBe(0)
     expect(title()).toBe('Which days are you off?')
   })

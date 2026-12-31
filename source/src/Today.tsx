@@ -181,7 +181,7 @@ function Speaking({ n }: { n: number }) {
       <h2 className="label">Useful phrases</h2>
       <ul className="lines" lang="de">{item.phrases.map((q) => <li key={q}>{q}</li>)}</ul>
       <p className="muted">
-        No partner today?{' '}
+        Nobody to talk to today?{' '}
         <a href={CLAUDE} target="_blank" rel="noreferrer" onClick={() => void copy(prompt)}>Copy the task and open Claude</a>, paste it, then start voice mode.
       </p>
     </>
@@ -217,14 +217,14 @@ function Notes({ date, phrases, state, update }: { date: string; phrases: boolea
   )
 }
 
-/** The way out when the PC is not there. */
+/** The way out when AnkiForge is not there. */
 function OwnSentences({ id, state, update }: { id: string; state: State; update: Update }) {
   const [open, setOpen] = useState(!!state.texts[id])
   if (!open)
-    return <button type="button" className="quiet" onClick={() => setOpen(true)}>No PC today?</button>
+    return <button type="button" className="quiet" onClick={() => setOpen(true)}>No AnkiForge today?</button>
   return (
     <>
-      <h2 className="label">Without the PC</h2>
+      <h2 className="label">Without AnkiForge</h2>
       <p>Write 6 sentences of your own with today’s topic.</p>
       <Pad id={id} min={6} unit="sentences" state={state} update={update} />
     </>

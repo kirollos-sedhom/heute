@@ -1,12 +1,12 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { longDate, studyDate } from './dates'
 import { changeSetup, emptyState, estimateFinish, latestMock, mockComplete, openDay, refreshDay, TOTAL } from './engine'
-import { webAddress } from './links'
+import { discordAddress, webAddress } from './links'
 import { ALARM, DaysOff, StudyDay } from './Setup'
 import { backupFile, parseState } from './store'
 import { verdict } from './Today'
 import { MODULES, MODULE_NAME } from './types'
-import type { Partner, State } from './types'
+import type { State } from './types'
 import { Page } from './ui'
 import type { Update } from './ui'
 
@@ -34,18 +34,18 @@ export function Progress({ state }: { state: State }) {
   )
 }
 
-function Address({ name, value, onChange }: { name: string; value: string; onChange: (url: string) => void }) {
+function Address({ name, value, onChange, check = webAddress, wrong = 'This is not a web address yet.' }: { name: string; value: string; onChange: (url: string) => void; check?: (text: string) => string | null; wrong?: string }) {
   const [text, setText] = useState(value)
-  const url = webAddress(text)
+  const url = check(text)
   return (
     <label className="address">
       <span>{name}</span>
       <input className="field" type="url" inputMode="url" autoCapitalize="none" autoComplete="off" spellCheck={false} placeholder="https://" value={text} onChange={(e) => {
         setText(e.target.value)
-        const next = webAddress(e.target.value)
+        const next = check(e.target.value)
         if (next !== null) onChange(next)
       }} />
-      {url === null && <span className="muted">This is not a web address yet.</span>}
+      {url === null && <span className="muted">{wrong}</span>}
     </label>
   )
 }
@@ -56,6 +56,11 @@ export function Settings({ state, update }: { state: State; update: Update }) {
   const [message, setMessage] = useState('')
   const [pending, setPending] = useState<State | 'reset' | null>(null)
   const file = useRef<HTMLInputElement>(null)
+  const answer = useRef<HTMLDivElement>(null)
+  // The question appears below the buttons, which can be the end of the screen.
+  useEffect(() => {
+    if (message || pending) answer.current?.scrollIntoView?.({ block: 'nearest' })
+  }, [message, pending])
   const today = () => studyDate(new Date())
   const change = (part: Partial<typeof setup>) => update((s) => changeSetup(s, { ...s.setup!, ...part }, today()))
 
@@ -100,14 +105,9 @@ export function Settings({ state, update }: { state: State; update: Update }) {
       </>}
       <h2 className="label">B1 exam</h2>
       <input type="date" className="field" aria-label="B1 exam date" value={setup.b1 ?? ''} onChange={(e) => change({ b1: e.target.value || null })} />
-      <h2 className="label">Speaking partner app</h2>
-      <div className="days">
-        {(['tandem', 'hellotalk'] as Partner[]).map((p) => (
-          <button type="button" key={p} className="option" aria-pressed={state.partner === p} onClick={() => update((s) => ({ ...s, partner: p }))}>
-            {p === 'tandem' ? 'Tandem' : 'HelloTalk'}
-          </button>
-        ))}
-      </div>
+      <h2 className="label">Speaking on Discord</h2>
+      <p>Paste the link of your German voice channel. Without one, the button just opens Discord. Invite links often stop working after 7 days.</p>
+      <Address name="Channel link" value={state.discord} check={discordAddress} wrong="This is not a Discord link yet." onChange={(discord) => update((s) => ({ ...s, discord }))} />
       <h2 className="label">Shadowing clips</h2>
       <button type="button" className="option wide" role="switch" aria-checked={state.helper} onClick={() => update((s) => refreshDay({ ...s, helper: !s.helper }, today()))}>
         Someone else prepares my clips<span>{state.helper ? 'On' : 'Off'}</span>
@@ -125,6 +125,7 @@ export function Settings({ state, update }: { state: State; update: Update }) {
         <input ref={file} type="file" accept="application/json,.json" hidden aria-label="Backup file" onChange={(e) => { void importBackup(e.target.files?.[0]); e.target.value = '' }} />
         <button type="button" className="quiet" onClick={() => { setPending('reset'); setMessage('') }}>Start over</button>
       </div>
+      <div ref={answer}>
       {message && <p className="note" role="status">{message}</p>}
       {pending && (
         <div className="note" role="alertdialog" aria-label="Are you sure?">
@@ -140,6 +141,7 @@ export function Settings({ state, update }: { state: State; update: Update }) {
           </div>
         </div>
       )}
+      </div>
     </Page>
   )
 }

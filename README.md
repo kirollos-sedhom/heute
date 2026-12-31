@@ -18,10 +18,11 @@ After a few minutes the app is at `https://YOUR-NAME.github.io/heute/`.
 Heute does not contain them. It says when to use them and for what.
 
 - **Shadowing Player and Clip Maker:** two clips a week. Clips are named by set, for example "Set 4, clip 1". Someone else can make them: turn on **Someone else prepares my clips** in Settings.
-- **AnkiForge:** after each grammar lesson, 25 minutes of its Practice tab on the PC.
-- **Buttons:** the Shadowing Player has no address, so Heute names the app and the exact step. AnkiForge gets a button if you type its address in **Settings > AnkiForge**. Its PC address (`localhost:8766`) cannot be opened from a phone.
+- **AnkiForge:** after each grammar lesson, 25 minutes of its Practice, in the phone app or on the PC.
+- **Discord:** speaking evenings happen in a German voice channel. Paste its link in **Settings > Speaking on Discord** and the button opens it.
+- **Buttons:** the Shadowing Player has no address, so Heute names the app and the exact step. AnkiForge gets a button if you type its address in **Settings > AnkiForge**. Its PC address (`localhost:8766`) cannot be opened from a phone, the address of its phone app can.
 
-**Updates:** when the files here change, the app on the phone updates itself once it has been closed and opened again. Progress and backups are kept, also those of version 1.0.
+**Updates:** when the files here change, the app on the phone updates itself once it has been closed and opened again. Progress and backups are kept, also those of older versions.
 
 ## How it decides
 

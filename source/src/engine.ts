@@ -12,7 +12,7 @@ const TURNS = ['A', 'B', 'A', 'B', 'A'] as const
 export const emptyState = (): State => ({
   version: 2,
   setup: null,
-  partner: 'tandem',
+  discord: '',
   main: 0,
   speaking: 0,
   writing: 0,

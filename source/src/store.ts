@@ -1,6 +1,6 @@
 import { isDate } from './dates'
 import { emptyState, TOTAL, upgradeDay } from './engine'
-import { webAddress } from './links'
+import { discordAddress, webAddress } from './links'
 import { MODULES } from './types'
 import type { State } from './types'
 
@@ -20,12 +20,11 @@ export function parseState(text: string): State | null {
   }
   if (!isObj(raw) || (raw.version !== 1 && raw.version !== 2)) return null
   const old = raw.version === 1
-  // Version 1 had exercises inside the lessons. Their answers have no use any more.
-  const { answers: _, ...kept } = raw
+  // Left over from older versions: answers of the exercises, and the choice between Tandem and HelloTalk.
+  const { answers: _, partner: _p, ...kept } = raw
   const s = { ...emptyState(), ...kept, version: 2 } as State
   const lists = (['main', 'speaking', 'writing', 'grammar'] as const).every((k) => count(s[k], TOTAL[k]))
   if (!lists || !count(s.turn, 4) || !count(s.b1Extra, 1e6)) return null
-  if (s.partner !== 'tandem' && s.partner !== 'hellotalk') return null
   if (s.setup !== null) {
     const { off, study, b1 } = isObj(s.setup) ? s.setup : ({} as never)
     if (!Array.isArray(off) || off.length === 0 || !off.every((d) => count(d, 6)) || !off.includes(study)) return null
@@ -39,6 +38,7 @@ export function parseState(text: string): State | null {
   if (!isObj(s.clips) || !(['ready', 'playing'] as const).every((k) => count(s.clips[k], 1e6)) || !count(s.clips.step, 4)) return null
   if (s.clips.playing > s.clips.ready || typeof s.helper !== 'boolean') return null
   if (typeof s.ankiforge !== 'string' || webAddress(s.ankiforge) === null) return null
+  if (typeof s.discord !== 'string' || discordAddress(s.discord) === null) return null
   if (!isObj(s.log) || !isObj(s.texts)) return null
   if (!Object.values(s.texts).every((t) => typeof t === 'string')) return null
   if (s.day !== null) {

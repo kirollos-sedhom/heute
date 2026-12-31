@@ -1,7 +1,7 @@
-import type { Module, Partner } from './types'
+import type { Module } from './types'
 
 /**
- * Every address the app can open. Checked on 30 December 2026, except DW, which could not be
+ * Every address the app can open. Checked on 30 and 31 December 2026, except DW, which could not be
  * opened from the place where this app was built. The Shadowing Player
  * has no address, so its tasks name the app and the step. AnkiForge's address is typed in Settings.
  */
@@ -39,12 +39,20 @@ export function anki(on: Platform): string | null {
   return null
 }
 
-/** The store page shows "Open" once the app is installed. */
-export function partnerApp(partner: Partner, on: Platform): string {
-  const t = partner === 'tandem'
-  if (on === 'android') return playPage(t ? 'net.tandem' : 'com.hellotalk')
-  if (on === 'ios') return `https://apps.apple.com/app/id${t ? '959001619' : '557130558'}`
-  return t ? 'https://app.tandem.net/en/login' : 'https://www.hellotalk.com/'
+/** A Discord channel, server or invite. Returns '' for an empty field and null for anything else. */
+export function discordAddress(text: string): string | null {
+  const url = webAddress(text)
+  if (!url) return url
+  const { protocol, hostname, pathname } = new URL(url)
+  return protocol === 'https:' && /^((www\.|ptb\.|canary\.)?discord\.com|discord\.gg)$/.test(hostname) && pathname.length > 1 ? url : null
+}
+
+/** Opens the server from Settings, or just Discord. On Android it names the app, because a browser would stay in the browser. */
+export function discord(server: string, on: Platform): string {
+  const url = server || 'https://discord.com/channels/@me'
+  if (on !== 'android') return url
+  const { host, pathname, search } = new URL(url)
+  return `intent://${host}${pathname}${search}#Intent;scheme=https;package=com.discord;S.browser_fallback_url=${enc(server || playPage('com.discord'))};end`
 }
 
 const B1_PAGE = 'https://www.goethe.de/de/spr/prf/ueb/pb1.html'
