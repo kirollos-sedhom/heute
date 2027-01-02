@@ -31,14 +31,17 @@ export function webAddress(text: string): string | null {
   }
 }
 
+/** The helper app from opener/. It starts AnkiDroid, which a website can't do by itself. */
+export const OPENER = './heute-opener.apk'
+
 /**
- * AnkiDroid's only own link opens the card browser. So Android shows AnkiDroid's page in Google Play, where
- * Open leads to the deck list. Adding launch=true there only opened Play's start page. A computer has no such link.
+ * AnkiDroid's only own link opens the card browser. So Android asks the helper app to open the deck list.
+ * Without the helper, Chrome shows AnkiDroid's page in Google Play, with an Open button. A computer has no such link.
  */
 export function anki(on: Platform): string | null {
   if (on === 'ios') return 'anki://'
   if (on === 'android')
-    return `intent://details?id=com.ichi2.anki#Intent;scheme=market;package=com.android.vending;S.browser_fallback_url=${enc(playPage('com.ichi2.anki'))};end`
+    return `intent://anki#Intent;scheme=heute-opener;package=io.github.kirollossedhom.heute.opener;S.browser_fallback_url=${enc(playPage('com.ichi2.anki'))};end`
   return null
 }
 

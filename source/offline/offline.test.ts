@@ -20,7 +20,7 @@ beforeAll(async () => {
 
 describe('the built app under /heute/ with the network off', () => {
   it('serves every file of the build from the phone', async () => {
-    const needed = files(DIST).filter((f) => f !== 'sw.js' && f !== 'font-license.txt' && !/^workbox-/.test(f))
+    const needed = files(DIST).filter((f) => f !== 'sw.js' && f !== 'font-license.txt' && f !== 'heute-opener.apk' && !/^workbox-/.test(f))
     expect(needed.length).toBeGreaterThan(8)
     for (const file of needed) {
       const response = await ask(BASE + file)
@@ -32,6 +32,10 @@ describe('the built app under /heute/ with the network off', () => {
   it('opens from the home screen and after a reload', async () => {
     for (const path of [BASE, `${BASE}index.html`, `${BASE}?x=1`]) expect(await (await ask(path, true))!.text(), path).toContain('<div id="root">')
     expect(requests).toEqual([])
+  })
+  it('leaves the helper app to the server instead of answering with the page', async () => {
+    await expect(ask(`${BASE}heute-opener.apk`, true)).rejects.toThrow('Failed to fetch')
+    requests.length = 0
   })
   it('can be installed and loads nothing from other servers', () => {
     const html = readFileSync(join(DIST, 'index.html'), 'utf8')

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { longDate, studyDate } from './dates'
 import { changeSetup, emptyState, estimateFinish, latestMock, mockComplete, openDay, refreshDay, TOTAL } from './engine'
-import { discordAddress, webAddress } from './links'
+import { discordAddress, OPENER, platform, webAddress } from './links'
 import { ALARM, DaysOff, StudyDay } from './Setup'
 import { backupFile, parseState } from './store'
 import { verdict } from './Today'
@@ -112,6 +112,11 @@ export function Settings({ state, update }: { state: State; update: Update }) {
       <button type="button" className="option wide" role="switch" aria-checked={state.helper} onClick={() => update((s) => refreshDay({ ...s, helper: !s.helper }, today()))}>
         Someone else prepares my clips<span>{state.helper ? 'On' : 'Off'}</span>
       </button>
+      {platform() === 'android' && <>
+        <h2 className="label">Open Anki in one tap</h2>
+        <p>With this small helper app, the Anki button opens your decks directly. Without it, the button goes through Google Play. Android will warn you, because the helper is not from Google Play.</p>
+        <div className="stack"><a className="button" href={OPENER} download="heute-opener.apk">Download the helper</a></div>
+      </>}
       <h2 className="label">AnkiForge</h2>
       <p>With an address, the AnkiForge task gets a button. An address with “localhost” works only on the PC.</p>
       <Address name="AnkiForge address" value={state.ankiforge} onChange={(ankiforge) => update((s) => ({ ...s, ankiforge }))} />

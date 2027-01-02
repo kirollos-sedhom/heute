@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.github.kirollossedhom.heute.opener" android:versionCode="1" android:versionName="1.0">
+  <!-- No permissions. It answers only heute-opener://anki and opens only AnkiDroid. -->
+  <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="35"/>
+  <queries><package android:name="com.ichi2.anki"/></queries>
+  <application android:label="Heute opener" android:icon="@mipmap/icon" android:allowBackup="false" android:hasCode="true">
+    <activity android:name="o.Open" android:exported="true" android:theme="@android:style/Theme.NoDisplay" android:excludeFromRecents="true" android:noHistory="true" android:taskAffinity="">
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <category android:name="android.intent.category.BROWSABLE"/>
+        <data android:scheme="heute-opener" android:host="anki"/>
+      </intent-filter>
+    </activity>
+  </application>
+</manifest>

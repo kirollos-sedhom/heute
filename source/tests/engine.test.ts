@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { addDays, msToNextDay, studyDate, isDate } from '../src/dates'
 import { changeSetup, complete, currentCard, emptyState, estimateFinish, examModule, openDay, refreshDay, setHard, undo, weakest } from '../src/engine'
@@ -122,12 +123,19 @@ describe('content', () => {
 })
 
 describe('links', () => {
+  it('asks the helper app exactly for what its manifest answers', () => {
+    const manifest = readFileSync('opener/AndroidManifest.xml', 'utf8')
+    const of = (name: string) => new RegExp(`${name}="([^"]+)"`).exec(manifest)![1]
+    const url = anki('android')!
+    expect(url.startsWith(`intent://${of('android:host')}#Intent;scheme=${of('android:scheme')};package=${of(' package')};`)).toBe(true)
+    expect(manifest).not.toContain('uses-permission')
+  })
   it('uses only the five sources', () => {
     const urls = [1, 2, 3, 4].flatMap((set) => (['lesen', 'hoeren', 'schreiben', 'sprechen'] as const).map((m) => b1Practice(set, m)))
       .concat([1, 2].flatMap((set) => (['lesen', 'hoeren', 'schreiben', 'sprechen'] as const).map((m) => b2Practice(set, m))))
     for (const u of urls) expect(new URL(u).hostname).toMatch(/(^|\.)goethe\.de$/)
     expect(anki('ios')).toBe('anki://')
-    expect(anki('android')).toBe('intent://details?id=com.ichi2.anki#Intent;scheme=market;package=com.android.vending;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dcom.ichi2.anki;end')
+    expect(anki('android')).toBe('intent://anki#Intent;scheme=heute-opener;package=io.github.kirollossedhom.heute.opener;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dcom.ichi2.anki;end')
     expect(discord('', 'ios')).toBe('https://discord.com/channels/@me')
     expect(discord('', 'android')).toBe('intent://discord.com/channels/@me#Intent;scheme=https;package=com.discord;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dcom.discord;end')
     expect(discord('https://discord.gg/abc', 'android')).toBe('intent://discord.gg/abc#Intent;scheme=https;package=com.discord;S.browser_fallback_url=https%3A%2F%2Fdiscord.gg%2Fabc;end')

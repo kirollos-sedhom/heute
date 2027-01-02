@@ -32,6 +32,7 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         navigateFallback: 'index.html',
+        navigateFallbackDenylist: [/\.apk$/],
         cleanupOutdatedCaches: true,
         // Only these names change with their content. Everything else, above all index.html, has to be
         // fetched again in an update. The plugin's own rule takes every file for one of these, because there is no assets folder.

@@ -20,6 +20,7 @@ Heute does not contain them. It says when to use them and for what.
 - **Shadowing Player and Clip Maker:** two clips a week. Clips are named by set, for example "Set 4, clip 1". Someone else can make them: turn on **Someone else prepares my clips** in Settings.
 - **AnkiForge:** after each grammar lesson, 25 minutes of its Practice, in the phone app or on the PC.
 - **Discord:** speaking evenings happen in a German voice channel. Paste its link in **Settings > Speaking on Discord** and the button opens it.
+- **Anki on Android:** a website can't open AnkiDroid's deck list, so the button goes through Google Play. With the small helper app from **Settings > Open Anki in one tap** (`heute-opener.apk`), it opens the decks directly. The helper needs no permissions and can open nothing but AnkiDroid. Its code is in `source/opener/`. It is not from Google Play, so Android warns before it installs it.
 - **Buttons:** the Shadowing Player has no address, so Heute names the app and the exact step. AnkiForge gets a button if you type its address in **Settings > AnkiForge**. Its PC address (`localhost:8766`) cannot be opened from a phone, the address of its phone app can.
 
 **Updates:** when the files here change, the app on the phone updates itself once it has been closed and opened again. Progress and backups are kept, also those of older versions.
