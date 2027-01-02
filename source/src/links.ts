@@ -32,13 +32,13 @@ export function webAddress(text: string): string | null {
 }
 
 /**
- * Opens Anki on its deck list. AnkiDroid's only own link opens the card browser, so Android goes through
- * Google Play: it starts the app, or shows its page with an Open button. A computer has no such link.
+ * AnkiDroid's only own link opens the card browser. So Android shows AnkiDroid's page in Google Play, where
+ * Open leads to the deck list. Adding launch=true there only opened Play's start page. A computer has no such link.
  */
 export function anki(on: Platform): string | null {
   if (on === 'ios') return 'anki://'
   if (on === 'android')
-    return `intent://play.google.com/store/apps/details?id=com.ichi2.anki&launch=true#Intent;scheme=https;package=com.android.vending;S.browser_fallback_url=${enc(playPage('com.ichi2.anki'))};end`
+    return `intent://details?id=com.ichi2.anki#Intent;scheme=market;package=com.android.vending;S.browser_fallback_url=${enc(playPage('com.ichi2.anki'))};end`
   return null
 }
 

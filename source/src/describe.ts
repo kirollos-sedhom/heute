@@ -82,7 +82,7 @@ export function describe(task: Task, s: Pick<State, 'discord' | 'ankiforge'>): D
       const url = anki(platform())
       return {
         title: 'Anki',
-        text: `Do your due cards. Stop when the time is up, even if some are left.${platform() === 'android' ? ' If Google Play appears, tap Open there.' : ''}`,
+        text: `Do your due cards. Stop when the time is up, even if some are left.${platform() === 'android' ? ' In Google Play, tap Open.' : ''}`,
         minutes: 20,
         ...(url ? { open: { label: 'Open Anki', url } } : {}),
       }
