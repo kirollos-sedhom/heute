@@ -40,6 +40,6 @@ Heute does not contain them. It says when to use them and for what.
 
 ## Change it
 
-In `source/`: `npm install`, then `npm run dev`. `npm test` runs the 17-week simulation and the screen tests, `npm run test:offline` builds the app into `source/site/` and starts it without a network. To publish a change, copy the files from `source/site/` to the top of the repository. `index-CpeQKJRc.js` and `index-ttgUtkfy.js` start the current version on phones that still ask for an older one: write the new script's name into both. Texts are in `src/content/`, links in `src/links.ts`.
+In `source/`: `npm install`, then `npm run dev`. `npm test` runs the 17-week simulation and the screen tests, `npm run test:offline` builds the app into `source/site/` and starts it without a network. To publish a change, copy the files from `source/site/` to the top of the repository. The short `index-*.js` files start the current version on phones that still ask for an older one: write the new script's name into all of them, and turn the last script into one too. Texts are in `src/content/`, links in `src/links.ts`.
 
 The font is Hanken Grotesk (SIL Open Font License, see `font-license.txt`).

@@ -31,11 +31,14 @@ export function webAddress(text: string): string | null {
   }
 }
 
-/** AnkiDroid answers this address, AnkiMobile answers "anki://". A computer has no such link. */
+/**
+ * Opens Anki on its deck list. AnkiDroid's only own link opens the card browser, so Android goes through
+ * Google Play: it starts the app, or shows its page with an Open button. A computer has no such link.
+ */
 export function anki(on: Platform): string | null {
   if (on === 'ios') return 'anki://'
   if (on === 'android')
-    return `intent://x-callback-url/browser#Intent;scheme=anki;package=com.ichi2.anki;S.browser_fallback_url=${enc(playPage('com.ichi2.anki'))};end`
+    return `intent://play.google.com/store/apps/details?id=com.ichi2.anki&launch=true#Intent;scheme=https;package=com.android.vending;S.browser_fallback_url=${enc(playPage('com.ichi2.anki'))};end`
   return null
 }
 

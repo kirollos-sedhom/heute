@@ -1,2 +1,2 @@
-// Versions 1.1 and 1.2 ask for this name. It starts the current version.
-import "./index-DIDHzGue.js"
+// An older version asks for this name. It starts the current version.
+import "./index-CxbPJQvn.js"
